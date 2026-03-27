@@ -1,0 +1,145 @@
+{
+  "name": "code-helper-agent",
+  "publisher": "code-helper-agent",
+  "displayName": "Code Helper Agent",
+  "description": "A VS Code coding assistant focused on quick, actionable code analysis",
+  "version": "0.0.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/code-helper-agent.git"
+  },
+  "files": [
+    "assets/**",
+    "dist/**",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "icon": "assets/icon.png",
+  "homepage": "https://github.com/your-org/code-helper-agent",
+  "bugs": {
+    "url": "https://github.com/your-org/code-helper-agent/issues"
+  },
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "keywords": [
+    "vscode",
+    "code analysis",
+    "developer tools",
+    "typescript"
+  ],
+  "markdown": "github",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other",
+    "Linters"
+  ],
+  "activationEvents": [
+    "onCommand:code-helper-agent.analyzeSelection",
+    "onCommand:code-helper-agent.explainSelection"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "code-helper-agent.analyzeSelection",
+        "title": "Code Helper: Analyze Selected Code",
+        "category": "Code Helper Agent"
+      },
+      {
+        "command": "code-helper-agent.explainSelection",
+        "title": "Code Helper: Explain Selected Code",
+        "category": "Code Helper Agent"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "code-helper-agent.analyzeSelection",
+          "when": "editorHasSelection",
+          "group": "navigation@100"
+        },
+        {
+          "command": "code-helper-agent.explainSelection",
+          "when": "editorHasSelection",
+          "group": "navigation@101"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Code Helper Agent",
+      "properties": {
+        "codeHelperAgent.maxLineLength": {
+          "type": "number",
+          "default": 100,
+          "minimum": 60,
+          "description": "Maximum preferred line length used by quick analysis heuristics."
+        },
+        "codeHelperAgent.explanationStyle": {
+          "type": "string",
+          "enum": ["concise", "detailed"],
+          "default": "concise",
+          "description": "Controls how much detail is included in explanation reports."
+        },
+        "codeHelperAgent.rules.todoMarkers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable checks for TODO/FIXME markers in selected code."
+        },
+        "codeHelperAgent.rules.consoleLog": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable checks for console.log usage in selected code."
+        },
+        "codeHelperAgent.rules.anyType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable checks for any type usage in selected code."
+        },
+        "codeHelperAgent.rules.longLine": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable checks for lines that exceed maxLineLength."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+    "compile": "tsc -p ./ --noEmit",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src test --ext ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "node ./test/e2e/runTest.js",
+    "test:e2e:ci": "xvfb-run -a npm run test:e2e",
+    "check": "npm run lint && npm run compile && npm run test",
+    "check:all": "npm run check && npm run esbuild && npm run test:e2e",
+    "package:extension": "vsce package --no-yarn",
+    "package:verify": "npm run check && npm run package:extension"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.6.2",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.75.0",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "eslint": "^8.40.0",
+    "esbuild": "^0.20.0",
+    "mocha": "^11.1.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.1.8"
+  }
+}
