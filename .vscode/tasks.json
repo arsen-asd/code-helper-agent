@@ -11,7 +11,16 @@
         "kind": "build",
         "isDefault": true
       },
-      "problemMatcher": "$esbuild-watch"
+      "problemMatcher": {
+        "owner": "custom",
+        "pattern": {
+          "regexp": "^(?!x)x"
+        },
+        "background": {
+          "activeOnStart": true,
+          "endsPattern": "\\[watch\\] build finished"
+        }
+      }
     }
   ]
 }

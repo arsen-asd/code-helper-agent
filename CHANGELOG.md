@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [0.0.1] - 2026-03-28
+## [0.1.0] - 2026-03-28
 
 ### Added
 
@@ -14,4 +14,5 @@ All notable changes to this project are documented in this file.
 - Extension host end-to-end tests for command registration.
 - GitHub Actions CI workflow for lint, type-check, test, and packaging.
 - Marketplace metadata and extension icon for release readiness.
+- Optional OpenAI-powered analysis/explanation with automatic local fallback.
 - VSIX packaging scripts and local package verification workflow.

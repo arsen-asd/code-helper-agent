@@ -30,8 +30,9 @@ function buildNextSteps(result: AnalysisResult): string[] {
 
 export function formatExplanationReport(result: AnalysisResult, style: ExplanationStyle): string {
   const riskCount = result.issues.filter((issue) => issue.severity === 'warning').length;
+  const infoCount = result.issues.length - riskCount;
   const issueSummary = result.issues
-    .map((issue) => `- ${issue.title}: ${issue.detail}`)
+    .map((issue, index) => `${index + 1}. **${issue.title}**\n   - ${issue.detail}`)
     .join('\n');
   const nextSteps = buildNextSteps(result)
     .map((step, index) => `${index + 1}. ${step}`)
@@ -51,13 +52,25 @@ export function formatExplanationReport(result: AnalysisResult, style: Explanati
   return [
     '# Code Helper Explanation',
     '',
+    '## Summary',
+    '',
     `The selected ${result.languageId} code has ${result.issues.length} finding(s), including ${riskCount} warning(s).`,
+    '',
+    '| Metric | Value |',
+    '| --- | --- |',
+    `| Findings reviewed | ${result.issues.length} |`,
+    `| Warnings | ${riskCount} |`,
+    `| Info notes | ${infoCount} |`,
     '',
     '## What this means',
     issueSummary,
     '',
     '## Suggested next steps',
     nextSteps,
+    '',
+    '## Quick Actions',
+    '- Run `Code Helper: Analyze Selected Code` to review raw heuristics and metrics.',
+    '- Use extension settings (`codeHelperAgent`) to tune analysis behavior.',
     detailBlock
   ].join('\n');
 }

@@ -1,13 +1,13 @@
 {
   "name": "code-helper-agent",
-  "publisher": "code-helper-agent",
+  "publisher": "aar70",
   "displayName": "Code Helper Agent",
   "description": "A VS Code coding assistant focused on quick, actionable code analysis",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-org/code-helper-agent.git"
+    "url": "https://github.com/aar70/code-helper-agent.git"
   },
   "files": [
     "assets/**",
@@ -18,9 +18,9 @@
     "package.json"
   ],
   "icon": "assets/icon.png",
-  "homepage": "https://github.com/your-org/code-helper-agent",
+  "homepage": "https://github.com/aar70/code-helper-agent",
   "bugs": {
-    "url": "https://github.com/your-org/code-helper-agent/issues"
+    "url": "https://github.com/aar70/code-helper-agent/issues"
   },
   "galleryBanner": {
     "color": "#0f172a",
@@ -106,6 +106,33 @@
           "type": "boolean",
           "default": true,
           "description": "Enable checks for lines that exceed maxLineLength."
+        },
+        "codeHelperAgent.ai.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable OpenAI-powered analysis/explanations. When disabled, local heuristics are used."
+        },
+        "codeHelperAgent.ai.model": {
+          "type": "string",
+          "default": "gpt-4.1-mini",
+          "description": "Model name used for AI responses (for example: gpt-4.1-mini)."
+        },
+        "codeHelperAgent.ai.baseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "Base URL for OpenAI-compatible chat completions API."
+        },
+        "codeHelperAgent.ai.apiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Optional API key. Leave empty and use the `OPENAI_API_KEY` environment variable for better security."
+        },
+        "codeHelperAgent.ai.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Creativity level for AI responses. Lower is more deterministic."
         }
       }
     }

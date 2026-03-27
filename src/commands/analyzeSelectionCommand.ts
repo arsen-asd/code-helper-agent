@@ -1,12 +1,13 @@
 import * as vscode from 'vscode';
 
 import { getExtensionSettings } from '../config/settings';
+import { ANALYZE_SELECTION_COMMAND, EXPLAIN_SELECTION_COMMAND } from '../constants/commands';
+import { canUseAi, generateAiReport } from '../services/aiAssistant';
 import { analyzeSelection } from '../services/selectionAnalyzer';
 import { ExtensionLogger } from '../utils/logger';
+import { offerReportQuickActions, showMarkdownReport } from '../utils/reportView';
 import { formatAnalysisReport } from '../utils/reportFormatter';
 import { getSelectionContext } from '../utils/selectionContext';
-
-export const ANALYZE_SELECTION_COMMAND = 'code-helper-agent.analyzeSelection';
 
 export function registerAnalyzeSelectionCommand(
   context: vscode.ExtensionContext,
@@ -22,20 +23,38 @@ export function registerAnalyzeSelectionCommand(
       const settings = getExtensionSettings();
       logger.info(`Running analysis for ${selectionContext.fileName} (${selectionContext.languageId}).`);
 
-      const result = analyzeSelection(selectionContext.languageId, selectionContext.selectedText, settings);
+      let report = '';
+      if (canUseAi(settings)) {
+        try {
+          report = await generateAiReport(
+            {
+              task: 'analyze',
+              languageId: selectionContext.languageId,
+              selectedText: selectionContext.selectedText,
+              style: settings.explanationStyle
+            },
+            settings
+          );
+          logger.info('AI analysis completed successfully.');
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          logger.error(`AI analysis failed, falling back to local analysis: ${message}`);
+          vscode.window.showWarningMessage('AI analysis failed. Showing local analysis instead.');
+        }
+      }
 
-      const report = formatAnalysisReport(result);
-      const doc = await vscode.workspace.openTextDocument({
-        language: 'markdown',
-        content: report
-      });
+      if (!report) {
+        const result = analyzeSelection(selectionContext.languageId, selectionContext.selectedText, settings);
+        report = formatAnalysisReport(result);
+      }
 
-      await vscode.window.showTextDocument(doc, {
-        viewColumn: vscode.ViewColumn.Beside,
-        preview: false
-      });
+      await showMarkdownReport(report);
 
       vscode.window.showInformationMessage('Code Helper report generated.');
+      await offerReportQuickActions(report, {
+        followUpCommand: EXPLAIN_SELECTION_COMMAND,
+        followUpLabel: 'Explain selection'
+      });
       logger.info('Analysis report generated successfully.');
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

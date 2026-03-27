@@ -22,8 +22,10 @@ describe('formatExplanationReport', () => {
     );
 
     expect(report).toContain('# Code Helper Explanation');
+    expect(report).toContain('## Summary');
     expect(report).toContain('## Technical Notes');
     expect(report).toContain('Warnings: 1');
+    expect(report).toContain('## Quick Actions');
   });
 
   it('omits technical notes in concise style', () => {

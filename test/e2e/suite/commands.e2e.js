@@ -3,7 +3,7 @@ const vscode = require('vscode');
 
 describe('Extension Commands', () => {
   it('registers analyze and explain commands', async () => {
-    const extension = vscode.extensions.getExtension('code-helper-agent.code-helper-agent');
+    const extension = vscode.extensions.getExtension('aar70.code-helper-agent');
     assert.ok(extension);
 
     await extension.activate();

@@ -19,8 +19,10 @@ describe('formatAnalysisReport', () => {
     });
 
     expect(report).toContain('# Code Helper Report');
-    expect(report).toContain('Language: `typescript`');
-    expect(report).toContain('Total lines: 12');
-    expect(report).toContain('**Warning**: Console logging in selected code');
+    expect(report).toContain('## Summary');
+    expect(report).toContain('| Language | `typescript` |');
+    expect(report).toContain('| Total lines | 12 |');
+    expect(report).toContain('**Console logging in selected code** (WARNING)');
+    expect(report).toContain('## Quick Actions');
   });
 });

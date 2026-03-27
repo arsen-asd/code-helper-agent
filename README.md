@@ -6,7 +6,8 @@ Code Helper Agent is a VS Code extension that provides quick analysis and plain-
 
 - Analyze selected code from the active editor.
 - Explain selected code with actionable guidance.
-- Generate markdown reports in a side editor.
+- Generate markdown reports in a side editor and preview pane.
+- Offer in-product quick actions (switch report type, open settings, copy report).
 - Flag common quality issues using lightweight heuristics:
   - `TODO` / `FIXME` markers
   - `console.log` usage
@@ -38,6 +39,25 @@ Both commands are available from the Command Palette and editor context menu whe
 - `codeHelperAgent.rules.longLine` (boolean, default `true`)
   - Enable/disable individual analysis heuristics.
 
+- `codeHelperAgent.ai.enabled` (boolean, default `false`)
+- `codeHelperAgent.ai.model` (string, default `gpt-4.1-mini`)
+- `codeHelperAgent.ai.baseUrl` (string, default `https://api.openai.com/v1`)
+- `codeHelperAgent.ai.apiKey` (string, default empty)
+- `codeHelperAgent.ai.temperature` (number, default `0.2`)
+  - Enables AI-powered analysis/explanations with OpenAI-compatible APIs.
+
+### AI Setup (Recommended)
+
+1. Set API key in your shell:
+
+   ```bash
+   export OPENAI_API_KEY="your_api_key_here"
+   ```
+
+2. In VS Code settings, enable `codeHelperAgent.ai.enabled`.
+
+3. Run Analyze/Explain commands on selected code. If AI fails, extension falls back to local heuristics automatically.
+
 ## Project Structure
 
 ```text
@@ -48,11 +68,18 @@ Both commands are available from the Command Palette and editor context menu whe
 ├── .vscode/
 │   ├── launch.json
 │   └── tasks.json
+├── assets/
+│   └── icon.png
 ├── src/
 │   ├── commands/
 │   │   └── analyzeSelectionCommand.ts
 │   │   └── explainSelectionCommand.ts
+│   ├── config/
+│   │   └── settings.ts
+│   ├── constants/
+│   │   └── commands.ts
 │   ├── services/
+│   │   └── aiAssistant.ts
 │   │   └── selectionAnalyzer.ts
 │   ├── types/
 │   │   └── analysis.ts
@@ -60,14 +87,25 @@ Both commands are available from the Command Palette and editor context menu whe
 │   │   ├── explanationFormatter.ts
 │   │   ├── logger.ts
 │   │   ├── reportFormatter.ts
+│   │   ├── reportView.ts
 │   │   └── selectionContext.ts
 │   └── extension.ts
 ├── test/
+│   ├── e2e/
+│   │   ├── runTest.js
+│   │   └── suite/
+│   │       ├── commands.e2e.js
+│   │       └── index.js
+│   ├── aiAssistant.test.ts
 │   ├── explanationFormatter.test.ts
 │   ├── reportFormatter.test.ts
 │   └── selectionAnalyzer.test.ts
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+└── vitest.config.ts
 ```
 
 ## Development
@@ -122,6 +160,24 @@ This produces a `.vsix` file in the project root that can be installed with:
 ```bash
 code --install-extension <path-to-vsix>
 ```
+
+## v1 Release Checklist
+
+1. Verify metadata in `package.json` (publisher, repository, homepage, bugs).
+2. Run full quality suite:
+
+   ```bash
+   npm run check:all
+   ```
+
+3. Build publishable package:
+
+   ```bash
+   npm run package:verify
+   ```
+
+4. Push to GitHub and create tag `v0.1.0`.
+5. Publish to VS Code Marketplace with `vsce publish`.
 
 ## Contributing
 
